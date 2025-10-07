@@ -204,6 +204,24 @@ export default function ChineseTimePage() {
 
   const { stage: lifeStage, path: lifePath } = calculateLifeStage(heavenlyStem, timePeriodBranch)
 
+  const futureLongevity = Array.from({ length: 10 }).map((_, i) => {
+    const futureDate = new Date(currentTime.getTime() + (i + 1) * 60000)
+    const futureHours = futureDate.getHours()
+    const futureMinutes = futureDate.getMinutes()
+
+    const futureTimePeriod = getTimePeriod(futureHours)
+    const futureHeavenlyStem = getHeavenlyStem(futureMinutes)
+    const futureTimePeriodBranch = futureTimePeriod[0]
+    const { stage: futureLifeStage } = calculateLifeStage(futureHeavenlyStem, futureTimePeriodBranch)
+
+    return {
+      time: `${futureDate.getHours().toString().padStart(2, "0")}:${futureDate.getMinutes().toString().padStart(2, "0")}`,
+      timePeriod: futureTimePeriod,
+      heavenlyStem: futureHeavenlyStem,
+      lifeStage: futureLifeStage,
+    }
+  })
+
   return (
     <main className="min-h-screen flex items-center justify-center p-3 bg-white">
       <Card className="w-full max-w-md p-4 bg-white border-gray-200 shadow-lg">
@@ -266,6 +284,24 @@ export default function ChineseTimePage() {
           <div className="w-full text-center p-4 bg-gray-50 rounded-lg">
             <p className="text-sm font-medium text-gray-500 mb-1">当前状态解读</p>
             <p className="text-base text-gray-700 leading-relaxed">{STAGE_MEANINGS[lifeStage]}</p>
+          </div>
+          {/* 分隔线 */}
+          <div className="w-full h-px bg-gray-200" />
+          {/* 未来五分钟长生 */}
+          <div className="w-full">
+            <p className="text-lg font-semibold text-gray-600 mb-3 text-center">未来十分钟</p>
+            <div className="space-y-2">
+              {futureLongevity.map((item, index) => (
+                <div key={index} className="flex items-center justify-between text-sm p-2 bg-gray-50 rounded-md">
+                  <span className="font-mono text-gray-600">{item.time}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-serif text-gray-800">{item.timePeriod}</span>
+                    <span className="font-serif text-gray-800">{item.heavenlyStem}</span>
+                    <span className="font-serif font-semibold text-indigo-600">{item.lifeStage}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Card>
