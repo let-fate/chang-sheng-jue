@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 // 天干数组
 const HEAVENLY_STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"]
@@ -110,6 +113,21 @@ const STAGE_MEANINGS: Record<string, string> = {
   养: "培养、成长、调养、平顺、安逸、等待、积累、储备、学习。",
 }
 
+const STAGE_CHANGES: Record<string, number> = {
+  长生: 5,
+  沐浴: -3,
+  冠带: 6,
+  临官: 8,
+  帝旺: 10,
+  衰: -2,
+  病: -4,
+  死: -6,
+  墓: 1,
+  绝: -8,
+  胎: 3,
+  养: 4,
+}
+
 const STAGE_PROPERTIES: Record<string, { color: string }> = {
   长生: { color: "text-green-600" }, // 生机
   沐浴: { color: "text-pink-500" }, // 桃花
@@ -180,6 +198,7 @@ function calculateLifeStage(
 export default function ChineseTimePage() {
   const [currentTime, setCurrentTime] = useState<Date>(new Date())
 
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date())
@@ -204,23 +223,50 @@ export default function ChineseTimePage() {
 
   const { stage: lifeStage, path: lifePath } = calculateLifeStage(heavenlyStem, timePeriodBranch)
 
-  const futureLongevity = Array.from({ length: 10 }).map((_, i) => {
-    const futureDate = new Date(currentTime.getTime() + (i + 1) * 60000)
-    const futureHours = futureDate.getHours()
-    const futureMinutes = futureDate.getMinutes()
+  const getChartData = () => {
+    const data = []
+    let accumulatedValue = 0
 
-    const futureTimePeriod = getTimePeriod(futureHours)
-    const futureHeavenlyStem = getHeavenlyStem(futureMinutes)
-    const futureTimePeriodBranch = futureTimePeriod[0]
-    const { stage: futureLifeStage } = calculateLifeStage(futureHeavenlyStem, futureTimePeriodBranch)
+    // 首先计算出当前分钟的初始能量值
+    const now = new Date()
+    const startOfHour = new Date(now)
+    startOfHour.setMinutes(0, 0, 0)
 
-    return {
-      time: `${futureDate.getHours().toString().padStart(2, "0")}:${futureDate.getMinutes().toString().padStart(2, "0")}`,
-      timePeriod: futureTimePeriod,
-      heavenlyStem: futureHeavenlyStem,
-      lifeStage: futureLifeStage,
+    for (let i = 0; i < now.getMinutes(); i++) {
+      const date = new Date(startOfHour.getTime() + i * 60000)
+      const minute = date.getMinutes()
+      const heavenlyStem = getHeavenlyStem(minute)
+      const timePeriodBranch = getTimePeriod(date.getHours())[0]
+      const { stage } = calculateLifeStage(heavenlyStem, timePeriodBranch)
+      accumulatedValue += STAGE_CHANGES[stage]
     }
-  })
+
+    // 从当前分钟开始，计算未来10分钟的数据
+    for (let i = 0; i < 10; i++) {
+      const date = new Date(now.getTime() + i * 60000)
+      const hour = date.getHours()
+      const minute = date.getMinutes()
+
+      const timePeriod = getTimePeriod(hour)
+      const heavenlyStem = getHeavenlyStem(minute)
+      const timePeriodBranch = timePeriod[0]
+      const { stage } = calculateLifeStage(heavenlyStem, timePeriodBranch)
+      
+      if (i > 0) {
+        accumulatedValue += STAGE_CHANGES[stage]
+      }
+
+      data.push({
+        time: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+        value: accumulatedValue,
+        stage: stage,
+        change: STAGE_CHANGES[stage],
+      })
+    }
+    return data
+  }
+
+  const chartData = getChartData()
 
   return (
     <main className="min-h-screen flex items-center justify-center p-3 bg-white">
@@ -287,20 +333,52 @@ export default function ChineseTimePage() {
           </div>
           {/* 分隔线 */}
           <div className="w-full h-px bg-gray-200" />
-          {/* 未来五分钟长生 */}
+          {/* 能量趋势图 */}
           <div className="w-full">
-            <p className="text-lg font-semibold text-gray-600 mb-3 text-center">未来十分钟</p>
-            <div className="space-y-2">
-              {futureLongevity.map((item, index) => (
-                <div key={index} className="flex items-center justify-between text-sm p-2 bg-gray-50 rounded-md">
-                  <span className="font-mono text-gray-600">{item.time}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="font-serif text-gray-800">{item.timePeriod}</span>
-                    <span className="font-serif text-gray-800">{item.heavenlyStem}</span>
-                    <span className="font-serif font-semibold text-indigo-600">{item.lifeStage}</span>
-                  </div>
-                </div>
-              ))}
+            <div className="text-center mb-3">
+              <p className="text-lg font-semibold text-gray-600">未来10分钟能量趋势</p>
+            </div>
+            <div className="h-60 w-full">
+              <ResponsiveContainer>
+                <LineChart
+                  data={chartData}
+                  margin={{
+                    top: 5,
+                    right: 20,
+                    left: -10,
+                    bottom: 5,
+                  }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                  <XAxis
+                    dataKey="time"
+                    tick={{ fontSize: 12 }}
+                    tickFormatter={(time) => (time.endsWith("00") || time.endsWith("30") ? time : "")}
+                    interval={9}
+                    axisLine={{ stroke: "#a0a0a0" }}
+                    tickLine={{ stroke: "#a0a0a0" }}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: "#a0a0a0" }}
+                    tickLine={{ stroke: "#a0a0a0" }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "rgba(255, 255, 255, 0.8)",
+                      border: "1px solid #ccc",
+                      borderRadius: "8px",
+                      fontSize: "14px",
+                    }}
+                    labelStyle={{ fontWeight: "bold", color: "#333" }}
+                    formatter={(value, name, props) => [
+                      `${props.payload.stage} (${props.payload.change > 0 ? '+' : ''}${props.payload.change}) = ${value}`,
+                      "能量值"
+                    ]}
+                  />
+                  <Line type="monotone" dataKey="value" stroke="#4f46e5" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>
