@@ -269,7 +269,7 @@ export default function ChineseTimePage() {
           </div>          {/* 分干、时辰和十二长生布局 */}
           <div className="w-full grid grid-cols-3 gap-3">
             {/* 分干 - 上方左侧 */}
-            <div className="text-center">
+            <div className="text-center flex flex-col justify-center">
               <p className="text-sm font-medium text-gray-500 mb-1">分干</p>
               <h3 className={`text-4xl font-serif font-bold ${stemProps.color}`}>{heavenlyStem}</h3>
               <p className="text-xs font-medium text-gray-500 mt-0.5">
@@ -277,18 +277,18 @@ export default function ChineseTimePage() {
               </p>
             </div>
 
-            {/* 时辰 - 上方中间 */}
-            <div className="text-center">
-              <p className="text-sm font-medium text-gray-500 mb-1">时辰</p>
-              <h2 className={`text-4xl font-serif font-bold ${branchProps.color}`}>{timePeriodBranch}</h2>
-              <p className="text-xs font-medium text-gray-500 mt-0.5">{branchProps.element}</p>
-            </div>
-
-            {/* 十二长生 - 右侧独立 */}
-            <div className="text-center bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-3 border border-indigo-100">
+            {/* 十二长生 - 中间 */}
+            <div className="text-center bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg border border-indigo-100 flex flex-col justify-center">
               <p className="text-sm font-medium text-indigo-600 mb-1">长生</p>
               <h3 className="text-4xl font-serif font-bold text-indigo-600">{lifeStage}</h3>
               <p className="text-xs font-medium text-indigo-500 mt-0.5">{stemProps.yinYang === "阳" ? "顺行" : "逆行"}</p>
+            </div>
+
+            {/* 时辰 - 上方右侧 */}
+            <div className="text-center flex flex-col justify-center">
+              <p className="text-sm font-medium text-gray-500 mb-1">时辰</p>
+              <h2 className={`text-4xl font-serif font-bold ${branchProps.color}`}>{timePeriodBranch}</h2>
+              <p className="text-xs font-medium text-gray-500 mt-0.5">{branchProps.element}</p>
             </div>
           </div>
 
