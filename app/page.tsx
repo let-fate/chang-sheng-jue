@@ -227,21 +227,8 @@ export default function ChineseTimePage() {
     const data = []
     let accumulatedValue = 0
 
-    // 首先计算出当前分钟的初始能量值
-    const now = new Date()
-    const startOfHour = new Date(now)
-    startOfHour.setMinutes(0, 0, 0)
-
-    for (let i = 0; i < now.getMinutes(); i++) {
-      const date = new Date(startOfHour.getTime() + i * 60000)
-      const minute = date.getMinutes()
-      const heavenlyStem = getHeavenlyStem(minute)
-      const timePeriodBranch = getTimePeriod(date.getHours())[0]
-      const { stage } = calculateLifeStage(heavenlyStem, timePeriodBranch)
-      accumulatedValue += STAGE_CHANGES[stage]
-    }
-
     // 从当前分钟开始，计算未来10分钟的数据
+    const now = new Date()
     for (let i = 0; i < 10; i++) {
       const date = new Date(now.getTime() + i * 60000)
       const hour = date.getHours()
@@ -251,7 +238,8 @@ export default function ChineseTimePage() {
       const heavenlyStem = getHeavenlyStem(minute)
       const timePeriodBranch = timePeriod[0]
       const { stage } = calculateLifeStage(heavenlyStem, timePeriodBranch)
-      
+
+      // 第一个数据点（当前分钟）的能量值设为0
       if (i > 0) {
         accumulatedValue += STAGE_CHANGES[stage]
       }
