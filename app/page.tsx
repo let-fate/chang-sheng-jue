@@ -266,16 +266,9 @@ export default function ChineseTimePage() {
           {/* 当前时间 */}
           <div className="text-center">
             <h1 className="text-6xl md:text-7xl font-mono font-semibold tracking-tight text-gray-800">{timeString}</h1>
-          </div>          {/* 时辰、分干和十二长生 */}
+          </div>          {/* 分干、时辰和十二长生布局 */}
           <div className="w-full grid grid-cols-3 gap-3">
-            {/* 时辰 */}
-            <div className="text-center">
-              <p className="text-sm font-medium text-gray-500 mb-1">时辰</p>
-              <h2 className={`text-4xl font-serif font-bold ${branchProps.color}`}>{timePeriod}</h2>
-              <p className="text-xs font-medium text-gray-500 mt-0.5">{branchProps.element}</p>
-            </div>
-
-            {/* 分干 */}
+            {/* 分干 - 上方左侧 */}
             <div className="text-center">
               <p className="text-sm font-medium text-gray-500 mb-1">分干</p>
               <h3 className={`text-4xl font-serif font-bold ${stemProps.color}`}>{heavenlyStem}</h3>
@@ -284,11 +277,18 @@ export default function ChineseTimePage() {
               </p>
             </div>
 
-            {/* 十二长生 */}
+            {/* 时辰 - 上方中间 */}
             <div className="text-center">
-              <p className="text-sm font-medium text-gray-500 mb-1">长生</p>
+              <p className="text-sm font-medium text-gray-500 mb-1">时辰</p>
+              <h2 className={`text-4xl font-serif font-bold ${branchProps.color}`}>{timePeriodBranch}</h2>
+              <p className="text-xs font-medium text-gray-500 mt-0.5">{branchProps.element}</p>
+            </div>
+
+            {/* 十二长生 - 右侧独立 */}
+            <div className="text-center bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-3 border border-indigo-100">
+              <p className="text-sm font-medium text-indigo-600 mb-1">长生</p>
               <h3 className="text-4xl font-serif font-bold text-indigo-600">{lifeStage}</h3>
-              <p className="text-xs font-medium text-gray-500 mt-0.5">{stemProps.yinYang === "阳" ? "顺行" : "逆行"}</p>
+              <p className="text-xs font-medium text-indigo-500 mt-0.5">{stemProps.yinYang === "阳" ? "顺行" : "逆行"}</p>
             </div>
           </div>
 
